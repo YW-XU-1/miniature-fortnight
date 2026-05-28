@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026中高考幸运抽签</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4F46E5',
+                        secondary: '#FBBF24',
+                        accent: '#F43F5E',
+                        neutral: '#1F2937',
+                        'neutral-light': '#F3F4F6',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'spin-slow': 'spin 3s linear infinite',
+                        'bounce-slow': 'bounce 2s infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'shake': 'shake 0.5s ease-in-out infinite',
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.5s ease-in-out',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        shake: {
+                            '0%, 100%': { transform: 'rotate(-3deg)' },
+                            '50%': { transform: 'rotate(3deg)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            }
+            .text-shadow-lg {
+                text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.5);
+            }
+            .bg-pattern {
+                background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%239C92AC' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 to-purple-50 bg-pattern min-h-screen font-sans">
+    <div class="container mx-auto px-4 py-4 sm:py-6 max-w-2xl sm:max-w-3xl">
+        <!-- 头部 -->
+        <header class="text-center mb-8">
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-neutral text-shadow mb-2">2026中高考幸运抽签</h1>
+            <p class="text-base sm:text-lg text-gray-600">为即将参加中高考的学子们送上最美好的祝福</p>
+        </header>
+
+        <!-- 主要内容区 -->
+        <main class="bg-white rounded-2xl shadow-xl p-6 md:p-8 mb-8 transform transition-all duration-300 hover:shadow-2xl">
+            <!-- 输入区域 -->
+            <div id="input-section" class="mb-8 transition-all duration-500">
+                <form id="draw-form" class="flex flex-col gap-4 justify-center items-center">
+                    <div class="relative w-full max-w-md">
+                        <input 
+                            type="text" 
+                            id="name-input" 
+                            placeholder="请输入您的名字" 
+                            class="w-full px-4 py-3 sm:py-4 rounded-full border-2 border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-300 text-base sm:text-lg"
+                            required
+                        >
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
+                            <i class="fa fa-user text-gray-400"></i>
+                        </div>
+                    </div>
+                    <button 
+                        type="submit" 
+                        id="draw-button" 
+                        class="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white font-bold py-3 sm:py-4 px-6 sm:px-8 rounded-full transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 flex items-center justify-center gap-2"
+                    >
+                        <i class="fa fa-random"></i>
+                        <span>抽取幸运签</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- 抽签结果区域 -->
+            <div id="result-container" class="hidden">
+                <div class="text-center mb-4 sm:mb-6">
+                    <h2 class="text-xl sm:text-2xl font-bold text-neutral">
+                        <span id="student-name" class="text-primary"></span>，您的幸运签是：
+                    </h2>
+                </div>
+
+                <!-- 签筒和签 -->
+                <div class="relative flex justify-center items-center mb-6 sm:mb-8">
+                    <!-- 签筒 -->
+                    <div id="lottery-tube" class="absolute w-24 sm:w-28 md:w-32 h-48 sm:h-56 md:h-64 bg-gradient-to-b from-amber-700 to-amber-900 rounded-t-full rounded-b-3xl shadow-lg z-10 border-4 border-amber-600">
+                        <div class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-18 sm:w-20 md:w-24 h-6 sm:h-7 md:h-8 bg-amber-800 rounded-full border-2 border-amber-600"></div>
+                        <div class="absolute top-2 left-1/2 transform -translate-x-1/2 w-16 sm:w-18 md:w-20 h-2 bg-amber-600 rounded-full"></div>
+                    </div>
+                    
+                    <!-- 古风卡片 -->
+                    <div id="lottery-card" class="hidden w-48 sm:w-56 md:w-64 h-64 sm:h-72 md:h-80 bg-amber-50 border-6 sm:border-8 border-amber-800 rounded-lg shadow-2xl z-20 transform transition-all duration-500 ease-out animate-fade-in">
+                        <div class="absolute top-0 left-0 w-full h-full bg-[url('https://img.freepik.com/free-vector/traditional-chinese-pattern-background_1017-30150.jpg')] bg-cover opacity-10 rounded"></div>
+                        <div class="p-6 h-full flex flex-col justify-center items-center">
+                            <div class="w-16 h-1 bg-red-800 mb-4"></div>
+                            <p id="lottery-card-text" class="text-red-800 font-bold text-xl sm:text-2xl text-center px-4 mb-4"></p>
+                            <div class="w-16 h-1 bg-red-800 mt-4"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 签文解释 -->
+                <div id="lottery-meaning" class="bg-neutral-light rounded-xl p-6 mb-8">
+                    <h3 class="text-xl font-bold text-neutral mb-3 flex items-center">
+                        <i class="fa fa-lightbulb-o text-secondary mr-2"></i>
+                        签文寓意
+                    </h3>
+                    <p class="text-gray-700 leading-relaxed"></p>
+                </div>
+
+                <!-- 再抽一次按钮 -->
+                <div class="flex justify-center mt-6">
+                    <button id="redraw-button" class="bg-primary hover:bg-primary/90 text-white font-bold py-3 px-8 rounded-full transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 flex items-center justify-center gap-2">
+                        <i class="fa fa-refresh"></i>
+                        <span>再抽一次</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 初始状态提示 -->
+            <div id="initial-prompt" class="text-center py-8 sm:py-12">
+                <div class="mb-4 sm:mb-6 animate-float">
+                    <i class="fa fa-hand-pointer-o text-4xl sm:text-5xl md:text-6xl text-primary opacity-70"></i>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-bold text-neutral mb-3 sm:mb-4">准备好抽取您的幸运签了吗？</h2>
+                <p class="text-gray-600 text-sm sm:text-base max-w-lg mx-auto">
+                    输入您的名字，抽取一支幸运签，为您的中高考之旅增添一份好运与祝福。
+                    每一支签都蕴含着美好的祝愿，希望能给您带来信心与力量！
+                </p>
+            </div>
+
+
+        </main>
+
+        <!-- 底部信息 -->
+        <footer class="text-center text-gray-500 text-sm">
+            <p>愿所有考生都能取得理想的成绩，前程似锦！</p>
+            <p class="mt-2">© 2026 中高考幸运抽签 | 仅供娱乐，传递祝福</p>
+        </footer>
+    </div>
+
+    <!-- 分享功能已移除 -->
+
+    <script>
+        // 签文数据
+        const lotteryData = [
+            {
+                id: 1,
+                text: "名列前茅",
+                meaning: "祝您在考试中取得优异的成绩，排名靠前，展现自己的实力与努力成果。"
+            },
+            {
+                id: 2,
+                text: "金榜题名",
+                meaning: "寓意您将在考试中取得成功，名字被载入录取榜单，实现自己的学业目标。"
+            },
+            {
+                id: 3,
+                text: "旗开得胜",
+                meaning: "祝您考试一开始就取得好成绩，如同军旗一展开就打了胜仗，顺顺利利完成考试。"
+            },
+            {
+                id: 4,
+                text: "圆梦今夏",
+                meaning: "希望您能在这个夏天实现自己的学业梦想，收获努力后的丰硕成果。"
+            },
+            {
+                id: 5,
+                text: "考的全会，蒙的全对",
+                meaning: "祝您考试时遇到的题目都会做，即使有些不确定的题目也能蒙对答案，运气与实力并存。"
+            },
+            {
+                id: 6,
+                text: "梦想成真",
+                meaning: "愿您的学业梦想能够成为现实，通过努力与坚持实现自己的目标。"
+            },
+            {
+                id: 7,
+                text: "拔得头筹",
+                meaning: "祝您在考试中脱颖而出，取得第一名的好成绩，展现自己的卓越能力。"
+            },
+            {
+                id: 8,
+                text: "高中状元",
+                meaning: "寓意您将在考试中取得顶尖的成绩，如同古代科举中的状元一样出类拔萃。"
+            },
+            {
+                id: 9,
+                text: "独占鳌头",
+                meaning: "祝您在众多考生中脱颖而出，成为最优秀的那一个，展现自己的非凡实力。"
+            },
+            {
+                id: 10,
+                text: "前程似锦",
+                meaning: "祝愿您的未来充满光明与希望，考试只是人生的一个起点，未来的道路将更加宽广。"
+            }
+        ];
+
+        // DOM 元素
+        const drawForm = document.getElementById('draw-form');
+        const nameInput = document.getElementById('name-input');
+        const drawButton = document.getElementById('draw-button');
+        const inputSection = document.getElementById('input-section');
+        const resultContainer = document.getElementById('result-container');
+        const initialPrompt = document.getElementById('initial-prompt');
+        const studentName = document.getElementById('student-name');
+        const lotteryTube = document.getElementById('lottery-tube');
+        const lotteryCard = document.getElementById('lottery-card');
+        const lotteryCardText = document.getElementById('lottery-card-text');
+        const lotteryMeaning = document.getElementById('lottery-meaning').querySelector('p');
+        const redrawButton = document.getElementById('redraw-button');
+        
+        // 抽签状态
+        let isDrawing = false;
+
+        // 历史记录功能已移除
+
+// 历史记录功能已移除
+
+        // 抽签动画
+        function animateDraw(selectedLottery) {
+            // 隐藏卡片
+            lotteryCard.classList.add('hidden');
+            
+            // 添加签筒摇晃动画
+            lotteryTube.classList.add('animate-shake');
+            
+            // 一段时间后停止摇晃并显示结果
+            setTimeout(() => {
+                // 移除摇晃动画
+                lotteryTube.classList.remove('animate-shake');
+                
+                // 显示古风卡片
+                lotteryCard.classList.remove('hidden');
+                lotteryCard.classList.add('animate-fade-in');
+                
+                // 设置卡片内容
+                lotteryCardText.textContent = selectedLottery.text;
+                lotteryMeaning.textContent = selectedLottery.meaning;
+                
+// 移除历史记录功能
+                
+                // 重置抽签状态
+                isDrawing = false;
+                drawButton.disabled = false;
+                drawButton.classList.remove('opacity-50', 'cursor-not-allowed');
+            }, 2000);
+        }
+
+        // 抽签函数
+        function drawLottery(e) {
+            e.preventDefault();
+            
+            // 防止重复点击
+            if (isDrawing) return;
+            
+            const name = nameInput.value.trim();
+            if (!name) {
+                // 更友好的提示
+                const nameInputContainer = nameInput.parentElement;
+                nameInputContainer.classList.add('ring-2', 'ring-red-500');
+                
+                // 创建提示元素
+                let提示 = document.querySelector('.name-hint');
+                if (!提示) {
+                    提示 = document.createElement('div');
+                    提示.className = 'name-hint text-red-500 text-sm mt-1 flex items-center';
+                    提示.innerHTML = '<i class="fa fa-exclamation-circle mr-1"></i> 请输入您的名字';
+                    nameInputContainer.appendChild(提示);
+                }
+                
+                // 3秒后移除提示
+                setTimeout(() => {
+                    nameInputContainer.classList.remove('ring-2', 'ring-red-500');
+                    if (提示 && 提示.parentNode) {
+                        提示.parentNode.removeChild(提示);
+                    }
+                }, 3000);
+                
+                return;
+            }
+
+            // 设置抽签状态
+            isDrawing = true;
+            drawButton.disabled = true;
+            drawButton.classList.add('opacity-50', 'cursor-not-allowed');
+            
+            // 隐藏输入区域和初始提示，显示结果区域
+            inputSection.classList.add('hidden');
+            initialPrompt.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+            
+            // 显示学生姓名
+            studentName.textContent = name;
+            
+            // 随机选择一个签
+            const randomIndex = Math.floor(Math.random() * lotteryData.length);
+            const selectedLottery = lotteryData[randomIndex];
+            
+            // 执行抽签动画
+            animateDraw(selectedLottery);
+        }
+
+        // 重新抽签
+        function redrawLottery() {
+            // 重置表单
+            nameInput.value = '';
+            
+            // 隐藏结果区域，显示初始提示和输入区域
+            resultContainer.classList.add('hidden');
+            initialPrompt.classList.remove('hidden');
+            inputSection.classList.remove('hidden');
+            
+            // 隐藏卡片
+            lotteryCard.classList.add('hidden');
+            
+            // 重置抽签状态
+            isDrawing = false;
+            drawButton.disabled = false;
+            drawButton.classList.remove('opacity-50', 'cursor-not-allowed');
+            
+            // 聚焦到输入框
+            nameInput.focus();
+        }
+
+// 清理多余代码
+
+        // 事件监听
+        drawForm.addEventListener('submit', drawLottery);
+        redrawButton.addEventListener('click', redrawLottery);
+
+        // 页面加载时检查URL参数
+        window.addEventListener('load', checkShareParams);
+
+        // 输入框聚焦效果
+        nameInput.addEventListener('focus', function() {
+            this.parentElement.classList.add('scale-105');
+        });
+
+        nameInput.addEventListener('blur', function() {
+            this.parentElement.classList.remove('scale-105');
+        });
+    </script>
+</body>
+</html>
